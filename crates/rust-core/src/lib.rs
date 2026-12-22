@@ -23,15 +23,9 @@ pub enum AttributionConfidence {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Decision {
-    RetryWithout {
-        mod_id: String,
-    },
-    OfferSafeMode {
-        reason: String,
-    },
-    Stop {
-        reason: String,
-    },
+    RetryWithout { mod_id: String },
+    OfferSafeMode { reason: String },
+    Stop { reason: String },
     LaunchNormally,
 }
 

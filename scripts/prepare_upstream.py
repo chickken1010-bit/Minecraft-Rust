@@ -2,8 +2,8 @@
 """Prepare a private CI checkout of the pinned FCL upstream as Minecraft Rust.
 
 This deliberately does not copy upstream signing keys or publish upstream artifacts as
-an official release. It changes only the app ID and visible launcher label, and lets
-Android Gradle Plugin use the CI-generated debug key.
+an official release. It applies Minecraft Rust identity, theme and About/first-run branding,
+and lets Android Gradle Plugin use the CI-generated debug key.
 """
 from pathlib import Path
 import re
@@ -78,6 +78,34 @@ icon.write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/and
 """, encoding="utf-8")
 
 
+
+# Apply the Minecraft Rust forest-green accent and branded splash screen.
+colors_file = root / "FCL" / "src" / "main" / "res" / "values" / "colors.xml"
+themes_file = root / "FCL" / "src" / "main" / "res" / "values" / "themes.xml"
+if not colors_file.is_file() or not themes_file.is_file():
+    raise SystemExit("Missing upstream theme resources")
+colors_text = colors_file.read_text(encoding="utf-8")
+for old, new in (
+    ('<color name="default_theme_color">#7797CF</color>', '<color name="default_theme_color">#2D6A4F</color>'),
+    ('<color name="default_theme_color_dark">#4E77C1</color>', '<color name="default_theme_color_dark">#1B4332</color>'),
+):
+    if colors_text.count(old) != 1:
+        raise SystemExit(f"Expected exactly one upstream theme color: {old}")
+    colors_text = colors_text.replace(old, new, 1)
+colors_file.write_text(colors_text, encoding="utf-8")
+
+themes_text = themes_file.read_text(encoding="utf-8")
+for old, new in (
+    ('<item name="colorOnPrimary">@color/default_theme_color</item>', '<item name="colorOnPrimary">@color/white</item>'),
+    ('<item name="colorOnSecondary">@color/default_theme_color</item>', '<item name="colorOnSecondary">@color/white</item>'),
+    ('<item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>', '<item name="windowSplashScreenAnimatedIcon">@drawable/minecraft_rust_icon</item>'),
+    ('<item name="windowSplashScreenBackground">@color/white</item>', '<item name="windowSplashScreenBackground">#111827</item>'),
+):
+    if themes_text.count(old) != 1:
+        raise SystemExit(f"Expected exactly one upstream theme item: {old}")
+    themes_text = themes_text.replace(old, new, 1)
+themes_file.write_text(themes_text, encoding="utf-8")
+
 # Replace the remaining first-run/About identity strings in English and Vietnamese.
 localized_branding = {
     "values": {
@@ -117,4 +145,4 @@ for name in ("key-store.jks", "debug-key.jks", "private_key.pepk"):
     if p.exists():
         p.unlink()
 
-print("Prepared Minecraft Rust CI checkout: app ID + app label changed; upstream signing files removed.")
+print("Prepared Minecraft Rust CI checkout: identity, version, theme and localized branding applied; upstream signing files removed.")

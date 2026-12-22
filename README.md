@@ -38,7 +38,7 @@ https://github.com/FCL-Team/FoldCraftLauncher
 Build instructions: https://fcl-team.github.io/en/docs/building
 
 ## License
-Project-specific code is GPL-3.0-or-later unless a file says otherwise. Upstream components retain their own licenses and notices.
+Project-specific code is GPL-3.0 unless a file says otherwise. Upstream components retain their own licenses and notices.
 
 
 ## Android build pipeline

@@ -71,8 +71,14 @@ internal object SafeModeModDisabler {
             }
 
             val report = File(gameRoot, "minecraft-rust-safe-launch.txt")
+            val reportPath = report.toPath()
+            if (Files.exists(reportPath, LinkOption.NOFOLLOW_LINKS) &&
+                !Files.isRegularFile(reportPath, LinkOption.NOFOLLOW_LINKS)
+            ) {
+                throw IOException("The Safe Mode report path is not a regular file.")
+            }
             Files.newBufferedWriter(
-                report.toPath(),
+                reportPath,
                 StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE,
                 StandardOpenOption.APPEND

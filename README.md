@@ -10,6 +10,7 @@ Android launcher project for Minecraft: Java Edition 1.21.1.
 - Standalone Android APK; no separate Pojav/FCL installation.
 - Microsoft and offline account modes.
 - Custom touch controls: drag, resize, opacity, bindings, saved layouts, virtual mouse, keyboard/gamepad.
+- Mobile Lite downloads for Minecraft 1.21.1: skip background music (about 520 MiB) while keeping gameplay sound effects and music-disc audio; full assets can be fetched later from Settings > Download.
 - Mod and resource-pack management.
 - Safe Launch: quarantine a strongly identified failing optional mod without deleting it, retry a bounded number of times, and allow restoring it.
 - Rust for launcher policy/services; retain JVM, Android and graphics components needed to run Java Edition.

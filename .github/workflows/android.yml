@@ -54,6 +54,14 @@ jobs:
       - name: Apply Minecraft Rust identity and safe CI signing
         run: python3 scripts/prepare_upstream.py upstream
 
+      - name: Verify optional patcher cannot abort JVM startup
+        run: |
+          if grep -F 'res.add("-javaagent:" + FCLPath.LIB_PATCHER_PATH)' upstream/FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java; then
+            echo "Unsafe MioLibPatcher javaagent injection remains"
+            exit 1
+          fi
+          grep -F 'optional MioLibPatcher javaagent is disabled' upstream/FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java
+
       - name: Run Safe Mode filesystem unit tests
         working-directory: upstream
         run: ./gradlew --no-daemon :FCL:testDebugUnitTest --tests com.tungsten.fcl.activity.SafeModeModDisablerTest --tests com.tungsten.fclcore.launch.MioLibPatcherGuardTest --tests com.tungsten.fclcore.download.game.MinecraftRustAssetPolicyTest

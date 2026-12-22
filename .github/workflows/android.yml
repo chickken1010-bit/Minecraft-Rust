@@ -61,6 +61,12 @@ jobs:
             exit 1
           fi
           grep -F 'optional MioLibPatcher javaagent is disabled' upstream/FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java
+          grep -F 'wrapper.getEntry("mio/Wrapper.class")' upstream/FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java
+          grep -F 'if (useMioWrapper)' upstream/FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java
+          if grep -F 'res.add("mio.Wrapper");' upstream/FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java | grep -v 'if'; then
+            echo "Unconditional MioLaunchWrapper main class remains"
+            exit 1
+          fi
 
       - name: Run Safe Mode filesystem unit tests
         working-directory: upstream

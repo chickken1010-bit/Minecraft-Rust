@@ -15,7 +15,7 @@ Android launcher project for Minecraft: Java Edition 1.21.1.
 - Rust for launcher policy/services; retain JVM, Android and graphics components needed to run Java Edition.
 
 ## Strategy
-Do not rewrite the JVM or Android graphics stack in Rust. Use a maintained Android launcher/backend as the compatibility base, then brand and extend it. Fold Craft Launcher (FCL) is a candidate: its documentation lists Microsoft/offline accounts, mod/resource-pack management, customizable controls and Amethyst-Android backend. FCL is GPL-3.0; preserve notices, comply with source-distribution obligations and use our own signing key for modified builds.
+Do not rewrite the JVM or Android graphics stack in Rust. Use a maintained Android launcher/backend as the compatibility base, then brand and extend it. Fold Craft Launcher (FCL) is the selected pinned compatibility base: its documentation lists Microsoft/offline accounts, mod/resource-pack management, customizable controls and Amethyst-Android backend. FCL is GPL-3.0; preserve notices, comply with source-distribution obligations and use our own signing key for modified builds.
 
 ## Safe Launch rules
 1. Never automatically delete a mod.

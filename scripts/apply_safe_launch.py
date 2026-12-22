@@ -252,7 +252,7 @@ default_launcher.write_text(default_text, encoding="utf-8")
 # its entrypoint. A stale/corrupt optional wrapper otherwise aborts Java before MC.
 replace_once(
     "FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java",
-    "        classpath.add(FCLPath.MIO_LAUNCH_WRAPPER);\\n        File jar = repository.getVersionJar(version);",
+    "        classpath.add(FCLPath.MIO_LAUNCH_WRAPPER);\n        File jar = repository.getVersionJar(version);",
     """        // Validate the optional wrapper's actual entrypoint before using it.
         File mioWrapperJar = new File(FCLPath.MIO_LAUNCH_WRAPPER);
         boolean useMioWrapper = false;
@@ -273,8 +273,8 @@ replace_once(
 )
 replace_once(
     "FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java",
-    '        res.add("mio.Wrapper");\\n        res.add(version.getMainClass());',
-    '        if (useMioWrapper) {\\n            res.add("mio.Wrapper");\\n        }\\n        res.add(version.getMainClass());',
+    '        res.add("mio.Wrapper");\n        res.add(version.getMainClass());',
+    '        if (useMioWrapper) {\n            res.add("mio.Wrapper");\n        }\n        res.add(version.getMainClass());',
     "conditional MioLaunchWrapper main class",
 )
 

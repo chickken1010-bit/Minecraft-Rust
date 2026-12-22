@@ -1,5 +1,7 @@
 # Safe Launch and Safe Mode
 
+> The user-confirmed Safe Mode fallback is now wired into the Android build patch; its JVM regression tests and Android build are being verified in CI. The automatic Rust-driven per-mod recovery remains unfinished.
+
 ## User-confirmed Safe Mode fallback
 
 When a Minecraft game session crashes and the active profile game directory is known,

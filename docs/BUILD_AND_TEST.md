@@ -10,7 +10,7 @@
 
 ## Required device verification
 
-- [ ] Install and launch on Android 8+; verify the target phone architecture.
+- [ ] Install and launch on Android 8+; verify the target phone architecture.\n- [ ] Emulator smoke test: the Linux runner could not boot an x86_64 emulator without hardware acceleration; the smoke workflow has been moved to macOS for a retry.
 - [ ] Verify Microsoft login and offline profile.
 - [ ] Install Minecraft 1.21.1 vanilla, then Fabric.
 - [ ] Verify touch-control editing, saved layouts, reset and virtual mouse.

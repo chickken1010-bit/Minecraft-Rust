@@ -1,5 +1,7 @@
 # Minecraft Rust
 
+[![Rust core CI](https://github.com/chickken1010-bit/Minecraft-Rust/actions/workflows/rust.yml/badge.svg)](https://github.com/chickken1010-bit/Minecraft-Rust/actions/workflows/rust.yml) [![Android debug APK](https://github.com/chickken1010-bit/Minecraft-Rust/actions/workflows/android.yml/badge.svg)](https://github.com/chickken1010-bit/Minecraft-Rust/actions/workflows/android.yml)
+
 Android launcher project for Minecraft: Java Edition 1.21.1.
 
 > Status: early scaffold only. This repository does not yet contain a runnable Android APK.

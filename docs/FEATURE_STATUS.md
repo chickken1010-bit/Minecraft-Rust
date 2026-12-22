@@ -10,7 +10,7 @@ base contains the feature, not that Minecraft Rust has completed device verifica
 | Offline account | Available in upstream FCL | Test local launch; offline accounts only join servers configured for offline-mode |
 | Minecraft Java 1.21.1 | Upstream version manager supports Minecraft versions | Install 1.21.1 and verify first launch and gameplay |
 | Mod loaders | Upstream supports common loaders including Fabric, Forge and NeoForge | Test compatibility on Android with representative mod sets |
-| Mod manager | Upstream mod manager exists; supports reversible enable/disable naming | Connect crash attribution to profile-specific quarantine and restore UI |
+| Mod manager | Upstream ModManager exposes disableMod/enableMod using a reversible `.disabled` suffix | Connect crash attribution to profile-specific quarantine and restore UI |
 | Resource packs | Upstream resource management exists | Verify install, enable/disable and in-game application |
 | Touch controls | Upstream customizable controls and virtual mouse exist | Test editor interactions, saved layouts and reset behavior |
 | Keyboard / mouse / gamepad | Upstream input support exists | Verify with physical peripherals on device |

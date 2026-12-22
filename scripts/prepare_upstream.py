@@ -7,6 +7,7 @@ and lets Android Gradle Plugin use the CI-generated debug key.
 """
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 root = Path(sys.argv[1]).resolve()
@@ -144,5 +145,10 @@ for name in ("key-store.jks", "debug-key.jks", "private_key.pepk"):
     p = root / name
     if p.exists():
         p.unlink()
+
+safe_launch_script = Path(__file__).with_name("apply_safe_launch.py")
+if not safe_launch_script.is_file():
+    raise SystemExit("Safe Launch integration script is missing")
+subprocess.run([sys.executable, str(safe_launch_script), str(root)], check=True)
 
 print("Prepared Minecraft Rust CI checkout: identity, version, theme and localized branding applied; upstream signing files removed.")

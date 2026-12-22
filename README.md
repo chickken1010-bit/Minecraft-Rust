@@ -37,3 +37,27 @@ Build instructions: https://fcl-team.github.io/en/docs/building
 
 ## License
 Project-specific code is GPL-3.0-or-later unless a file says otherwise. Upstream components retain their own licenses and notices.
+
+
+## Android build pipeline
+
+The Android CI pipeline checks out a pinned Fold Craft Launcher compatibility base,
+applies the Minecraft Rust application ID and launcher label, removes upstream signing
+material, and builds a debug APK using the CI runner's own debug key. The artifact is
+a development build, not a production release and not yet a claim that all Minecraft
+Rust-specific features are integrated.
+
+- Upstream compatibility base: [FCL-Team/FoldCraftLauncher](https://github.com/FCL-Team/FoldCraftLauncher)
+- Pinned upstream revision: `8756404718b34241f496241bc701540615974995`
+- Android module: `:FCL`
+- Build task: `:FCL:assembleDebug`
+- App ID in the prepared CI checkout: `com.minecraftrust.launcher`
+- CI artifacts are temporary (14 days) and signed with an ephemeral CI debug key.
+
+Do not use, copy, or publish the upstream repository's signing keystores or private
+key material. Before any public release, replace the debug signing configuration with
+a project-owned release key stored only in protected signing secrets, review all
+upstream and dependency licenses, and publish the corresponding source.
+
+See [UPSTREAM_AND_LICENSES.md](docs/UPSTREAM_AND_LICENSES.md) for provenance and
+the GPL-3.0 compliance checklist.

@@ -26,10 +26,10 @@ Do not rewrite the JVM or Android graphics stack in Rust. Use a maintained Andro
 ## Repository layout
 - crates/rust-core: Rust policy library, initial Safe Launch decision logic.
 - docs: architecture and test plan.
-- .github/workflows: Rust core CI. Android CI will be added after pinning the Android source baseline and SDK/NDK versions.
+- .github/workflows: Rust core CI and Android debug APK pipeline.
 
 ## Current build boundary
-Java 21 and Git are present in the current build container. Gradle, Rust/Cargo, Android SDK/NDK and ADB are absent. Direct GitHub cloning also fails due to unavailable DNS/network. No APK has been built or tested yet.
+The local build container does not include Gradle, Rust/Cargo, Android SDK/NDK or ADB, and direct GitHub cloning is unavailable there. GitHub Actions now provides remote Rust tests and an Android debug build; check the Actions tab for verified results. No device-level gameplay test has been completed yet.
 
 ## Upstream candidate
 https://github.com/FCL-Team/FoldCraftLauncher

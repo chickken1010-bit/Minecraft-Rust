@@ -42,7 +42,7 @@ Project-specific code is GPL-3.0-or-later unless a file says otherwise. Upstream
 ## Android build pipeline
 
 The Android CI pipeline checks out a pinned Fold Craft Launcher compatibility base,
-applies the Minecraft Rust application ID and launcher label, removes upstream signing
+applies the Minecraft Rust application ID, localized launcher label, and custom pixel-block icon, removes upstream signing
 material, and builds a debug APK using the CI runner's own debug key. The artifact is
 a development build, not a production release and not yet a claim that all Minecraft
 Rust-specific features are integrated.

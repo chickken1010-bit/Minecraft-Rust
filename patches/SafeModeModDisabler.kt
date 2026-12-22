@@ -33,6 +33,10 @@ internal object SafeModeModDisabler {
             throw IOException("The active game directory does not exist.")
         }
 
+        val modsPath = File(gameRoot, "mods").toPath()
+        if (Files.isSymbolicLink(modsPath)) {
+            throw IOException("The active profile mods directory cannot be a symbolic link.")
+        }
         val modsDirectory = File(gameRoot, "mods").canonicalFile
         if (modsDirectory.parentFile != gameRoot || !modsDirectory.isDirectory) {
             throw IOException("The active profile has no safe mods directory.")

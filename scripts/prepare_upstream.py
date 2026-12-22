@@ -7,6 +7,7 @@ and lets Android Gradle Plugin use the CI-generated debug key.
 """
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -145,6 +146,31 @@ for name in ("key-store.jks", "debug-key.jks", "private_key.pepk"):
     p = root / name
     if p.exists():
         p.unlink()
+
+# This distribution targets Minecraft 1.21.1 on the user's ARM64 Android phone.
+# Keep only the runtime versions visible in the supplied 1.21.1 launch log to avoid
+# shipping/extracting unused Java and LWJGL bundles in the initial install.
+java_assets = root / "FCL" / "src" / "main" / "jreAssets" / "app_runtime" / "java"
+if not (java_assets / "jre21").is_dir():
+    raise SystemExit("Expected bundled Java 21 runtime for Minecraft 1.21.1")
+for runtime_name in ("jre8", "jre17", "jre25"):
+    unused_runtime = java_assets / runtime_name
+    if unused_runtime.exists():
+        shutil.rmtree(unused_runtime)
+
+lwjgl_assets = root / "FCL" / "src" / "main" / "assets" / "app_runtime" / "lwjgl"
+unused_lwjgl = lwjgl_assets / "3.4.1"
+if unused_lwjgl.exists():
+    shutil.rmtree(unused_lwjgl)
+unused_lwjgl_aar = root / "FCL" / "libs" / "lwjgl-3.4.1-natives-release.aar"
+if unused_lwjgl_aar.exists():
+    unused_lwjgl_aar.unlink()
+
+jna_assets = root / "FCL" / "src" / "main" / "assets" / "app_runtime" / "jna"
+if jna_assets.is_dir():
+    for jna_version in jna_assets.iterdir():
+        if jna_version.is_dir() and jna_version.name != "5.14.0":
+            shutil.rmtree(jna_version)
 
 safe_launch_script = Path(__file__).with_name("apply_safe_launch.py")
 if not safe_launch_script.is_file():

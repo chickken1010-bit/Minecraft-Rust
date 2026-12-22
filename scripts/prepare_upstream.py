@@ -177,4 +177,9 @@ if not safe_launch_script.is_file():
     raise SystemExit("Safe Launch integration script is missing")
 subprocess.run([sys.executable, str(safe_launch_script), str(root)], check=True)
 
-print("Prepared Minecraft Rust CI checkout: identity, version, theme and localized branding applied; upstream signing files removed.")
+lite_download_script = Path(__file__).with_name("apply_mobile_lite_download.py")
+if not lite_download_script.is_file():
+    raise SystemExit("Mobile Lite-download integration script is missing")
+subprocess.run([sys.executable, str(lite_download_script), str(root)], check=True)
+
+print("Prepared Minecraft Rust CI checkout: identity, 1.21.1 runtime trim, Safe Mode, guarded MioLibPatcher and Lite-download mode applied.")

@@ -12,7 +12,7 @@ permissions:
 jobs:
   smoke-test:
     if: github.event.workflow_run.conclusion == 'success'
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - name: Download APK from completed build
@@ -28,7 +28,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          arch: x86_64
+          arch: arm64-v8a
           profile: pixel_2
           disable-animations: true
           script: |

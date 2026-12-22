@@ -53,6 +53,10 @@ jobs:
       - name: Apply Minecraft Rust identity and safe CI signing
         run: python3 scripts/prepare_upstream.py upstream
 
+      - name: Run Safe Mode filesystem unit tests
+        working-directory: upstream
+        run: ./gradlew --no-daemon :FCL:testDebugUnitTest
+
       - name: Build Minecraft Rust debug APK
         working-directory: upstream
         run: ./gradlew --no-daemon --stacktrace :FCL:assembleDebug

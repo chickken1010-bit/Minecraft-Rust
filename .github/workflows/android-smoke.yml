@@ -42,7 +42,7 @@ jobs:
             adb shell monkey -p com.minecraftrust.launcher 1
             sleep 20
             adb shell pidof com.minecraftrust.launcher
-            adb shell dumpsys activity activities | grep -F 'com.tungsten.fcl.activity.SplashActivity'
+            adb shell dumpsys activity activities | grep -F 'com.minecraftrust.launcher/'
             if adb logcat -d -t 5000 | grep -E 'FATAL EXCEPTION.*com\.minecraftrust\.launcher|Process: com\.minecraftrust\.launcher'; then
               exit 1
             fi

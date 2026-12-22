@@ -32,6 +32,7 @@ impl SafeLaunchPolicy {
 }
 #[cfg(test)] mod tests {
     use super::*;
+    #[test] fn no_failure_launches_normally() { assert_eq!(SafeLaunchPolicy::default().decide(&LaunchState::default(), None), Decision::LaunchNormally); }
     #[test] fn high_confidence_mod_isolated() { let f=FailureKind::SuspectedMod{mod_id:"bad".into(),confidence:AttributionConfidence::High}; assert_eq!(SafeLaunchPolicy::default().decide(&LaunchState::default(),Some(&f)),Decision::RetryWithout{mod_id:"bad".into()}); }
     #[test] fn low_confidence_offers_safe_mode() { let f=FailureKind::SuspectedMod{mod_id:"maybe".into(),confidence:AttributionConfidence::Low}; assert!(matches!(SafeLaunchPolicy::default().decide(&LaunchState::default(),Some(&f)),Decision::OfferSafeMode{..})); }
     #[test] fn core_failure_stops() { let f=FailureKind::CoreOrUnknown{detail:"JVM init".into()}; assert!(matches!(SafeLaunchPolicy::default().decide(&LaunchState::default(),Some(&f)),Decision::Stop{..})); }

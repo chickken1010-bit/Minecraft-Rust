@@ -1,0 +1,65 @@
+name: Android debug APK
+
+on:
+  push:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Minecraft Rust
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          yes | sdkmanager --licenses
+
+      - name: Checkout pinned FCL compatibility base
+        env:
+          UPSTREAM_SHA: 8756404718b34241f496241bc701540615974995
+        run: |
+          git clone --depth 1 https://github.com/FCL-Team/FoldCraftLauncher.git upstream
+          git -C upstream fetch --depth 1 origin "$UPSTREAM_SHA"
+          git -C upstream checkout --detach "$UPSTREAM_SHA"
+
+      - name: Apply Minecraft Rust identity and safe CI signing
+        run: python3 scripts/prepare_upstream.py upstream
+
+      - name: Build Minecraft Rust debug APK
+        working-directory: upstream
+        run: ./gradlew --no-daemon --stacktrace :FCL:assembleDebug
+
+      - name: Upload APK and build provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-rust-debug-${{ github.sha }}
+          path: |
+            upstream/FCL/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

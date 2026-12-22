@@ -87,14 +87,15 @@ replace_once(
                 .getBoolean("liteMusicAssets", true);
 
         int progress = 0;
-        for (AssetObject assetObject : index.getObjects().values()) {
+        for (java.util.Map.Entry<String, AssetObject> assetEntry : index.getObjects().entrySet()) {
+            AssetObject assetObject = assetEntry.getValue();
             if (isCancelled())
                 throw new InterruptedException();
 
             // Background music is optional during first launch; missing tracks are downloaded
             // automatically on the next dependency check after Lite mode is turned off.
             if (MinecraftRustAssetPolicy.shouldSkipAsset(
-                    gameVersion, assetObject.getLocation(), liteMusicAssets)) {
+                    gameVersion, assetEntry.getKey(), liteMusicAssets)) {
                 updateProgress(++progress, index.getObjects().size());
                 continue;
             }

@@ -185,7 +185,7 @@ localized_strings = {
     "values": {
         "safe_launch_button": "Safe Mode (disable mods)",
         "safe_launch_title": "Start in Safe Mode?",
-        "safe_launch_confirm": "This temporarily disables enabled .jar files in this profile's mods folder. Original files are preserved as .jar.disabled and can be re-enabled in Mod Manager. You will return to the launcher; press Play to retry.",
+        "safe_launch_confirm": "This temporarily disables enabled .jar files in the active profile mods folder. Original files are preserved as .jar.disabled and can be re-enabled in Mod Manager. You will return to the launcher; press Play to retry.",
         "safe_launch_disable": "Disable mods and return",
         "safe_launch_success": "Safe Mode: disabled %1$d mods. Re-enable them in Mod Manager after testing.",
         "safe_launch_no_mods": "No enabled mod JARs were found. Returning to the launcher.",

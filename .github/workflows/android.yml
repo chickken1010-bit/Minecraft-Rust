@@ -56,7 +56,7 @@ jobs:
 
       - name: Run Safe Mode filesystem unit tests
         working-directory: upstream
-        run: ./gradlew --no-daemon :FCL:testDebugUnitTest --tests com.tungsten.fcl.activity.SafeModeModDisablerTest --tests com.tungsten.fclcore.launch.MioLibPatcherGuardTest
+        run: ./gradlew --no-daemon :FCL:testDebugUnitTest --tests com.tungsten.fcl.activity.SafeModeModDisablerTest --tests com.tungsten.fclcore.launch.MioLibPatcherGuardTest --tests com.tungsten.fclcore.download.game.MinecraftRustAssetPolicyTest
 
       - name: Build Minecraft Rust debug APK
         working-directory: upstream

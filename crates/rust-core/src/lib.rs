@@ -1,10 +1,34 @@
 //! Policy primitives for Minecraft Rust. Android/JVM integration must supply crash attribution and perform filesystem operations.
+#![forbid(unsafe_code)]
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FailureKind {
     SuspectedMod { mod_id: String, confidence: AttributionConfidence },
     CoreOrUnknown { detail: String },
+
+    #[test] fn already_disabled_mod_stops_recovery_loop() {
+        let mut s = LaunchState::default();
+        s.disabled_mods.insert("bad".into());
+        let f = FailureKind::SuspectedMod { mod_id: "bad".into(), confidence: AttributionConfidence::High };
+        assert!(matches!(SafeLaunchPolicy::default().decide(&s, Some(&f)), Decision::Stop { .. }));
+    }
+    #[test] fn empty_mod_id_is_never_quarantined() {
+        let f = FailureKind::SuspectedMod { mod_id: "  ".into(), confidence: AttributionConfidence::High };
+        assert!(matches!(SafeLaunchPolicy::default().decide(&LaunchState::default(), Some(&f)), Decision::OfferSafeMode { .. }));
+    }
+    #[test] fn custom_retry_limit_is_respected() {
+        let policy = SafeLaunchPolicy { max_retries: 1 };
+        let f = FailureKind::SuspectedMod { mod_id: "bad".into(), confidence: AttributionConfidence::High };
+        let s = LaunchState { recovery_retries: 1, ..Default::default() };
+        assert!(matches!(policy.decide(&s, Some(&f)), Decision::OfferSafeMode { .. }));
+    }
+    #[test] fn retry_is_allowed_below_limit() {
+        let policy = SafeLaunchPolicy { max_retries: 2 };
+        let f = FailureKind::SuspectedMod { mod_id: "bad".into(), confidence: AttributionConfidence::High };
+        let s = LaunchState { recovery_retries: 1, ..Default::default() };
+        assert_eq!(policy.decide(&s, Some(&f)), Decision::RetryWithout { mod_id: "bad".into() });
+    }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AttributionConfidence { High, Low }

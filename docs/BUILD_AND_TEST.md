@@ -6,8 +6,16 @@
 - [x] Add a CI preparation script for the Minecraft Rust app ID, localized label, pixel-block icon and safe debug signing.
 - [x] Add a GitHub Actions Android debug APK workflow.
 - [x] Run Rust core tests in GitHub Actions (10 tests passing on commit `5b0ffc6df0135c88f549853acc2ac758b8f4687a`).
-- [x] Build and archive a first Android debug APK (all four ABIs; artifact ZIP integrity checked locally).\n- [x] Configure an ARM64-only APK and retain the Minecraft 1.21.1 runtime stack (Java 21, LWJGL 3.3.3, JNA 5.14.0) to reduce package and extracted-runtime footprint.\n- [x] Verify the APK package ID, launcher label, icon and v2/v3 signature on the first build.\n- [x] Build Minecraft Rust version 0.1.0 with expanded About/first-run branding checks.\n- [x] Verify package ID, visible app label, custom icon and APK v2/v3 signatures with Android build tools.\n- [x] Add `cargo fmt --all -- --check` to Rust CI; formatting and 10 unit tests pass.\n- [x] Run the isolated Safe Mode JVM filesystem regression suite (4 tests pass).\n- [ ] Run MioLibPatcher archive validation tests and verify the optional agent is skipped when its premain class is missing.
-- [ ] Verify the 1.21.1 Lite download toggle skips only background music and that switching it off downloads missing tracks on the next dependency check.\n- [ ] The full upstream FCL JVM suite still has 2 unrelated `ControlConverterTest` golden-test failures (72 tests, 2 failures); those tests are not part of the Safe Mode patch.
+- [x] Build and archive a first Android debug APK (all four ABIs; artifact ZIP integrity checked locally).
+- [x] Configure an ARM64-only APK and retain the Minecraft 1.21.1 runtime stack (Java 21, LWJGL 3.3.3, JNA 5.14.0) to reduce package and extracted-runtime footprint.
+- [x] Verify the APK package ID, launcher label, icon and v2/v3 signature on the first build.
+- [x] Build Minecraft Rust version 0.1.0 with expanded About/first-run branding checks.
+- [x] Verify package ID, visible app label, custom icon and APK v2/v3 signatures with Android build tools.
+- [x] Add `cargo fmt --all -- --check` to Rust CI; formatting and 10 unit tests pass.
+- [x] Run the isolated Safe Mode JVM filesystem regression suite (4 tests pass).
+- [ ] Run MioLibPatcher archive validation tests and verify the optional agent is skipped when its premain class is missing.
+- [ ] Verify the 1.21.1 Lite download toggle skips only background music and that switching it off downloads missing tracks on the next dependency check.
+- [ ] The full upstream FCL JVM suite still has 2 unrelated `ControlConverterTest` golden-test failures (72 tests, 2 failures); those tests are not part of the Safe Mode patch.
 
 ## Mobile download-size optimization
 
@@ -17,7 +25,8 @@ The Android package is built for ARM64 and prebundles the 1.21.1 stack (Java 21,
 
 ## Required device verification
 
-- [ ] Install and launch on Android 8+; verify the target phone architecture.\n- [ ] Emulator smoke test: the Linux runner could not boot an x86_64 emulator without hardware acceleration; the smoke workflow now uses the current macOS 26 ARM64 runner for a native-emulator retry.
+- [ ] Install and launch on Android 8+; verify the target phone architecture.
+- [ ] Emulator smoke test: the Linux runner could not boot an x86_64 emulator without hardware acceleration; the smoke workflow now uses the current macOS 26 ARM64 runner for a native-emulator retry.
 - [ ] Verify Microsoft login and offline profile.
 - [ ] Install Minecraft 1.21.1 vanilla, then Fabric.
 - [ ] Verify touch-control editing, saved layouts, reset and virtual mouse.

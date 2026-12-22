@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-debug-${{ github.ref }}
+  group: minecraft-rust-android-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

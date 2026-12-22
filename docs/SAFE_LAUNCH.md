@@ -1,6 +1,6 @@
 # Safe Launch and Safe Mode
 
-> The user-confirmed Safe Mode fallback is now wired into the Android build patch; its JVM regression tests and Android build are being verified in CI. The automatic Rust-driven per-mod recovery remains unfinished.
+> The user-confirmed Safe Mode fallback is wired into the Android build patch; all four targeted JVM filesystem regression tests passed. The APK build and emulator/device verification are still pending. The automatic Rust-driven per-mod recovery remains unfinished.
 
 ## User-confirmed Safe Mode fallback
 

@@ -63,3 +63,6 @@ upstream and dependency licenses, and publish the corresponding source.
 
 See [UPSTREAM_AND_LICENSES.md](docs/UPSTREAM_AND_LICENSES.md) for provenance and
 the GPL-3.0 compliance checklist.
+
+
+Feature-by-feature implementation and verification status: [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).

@@ -1,6 +1,7 @@
 package com.tungsten.fcl.activity
 
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,12 +47,14 @@ class SafeModeModDisablerTest {
         val original = File(mods, "example.jar").apply { writeText("original") }
         val disabled = File(mods, "example.jar.disabled").apply { writeText("existing") }
 
-        val result = SafeModeModDisabler.disableAllMods(gameRoot.absolutePath)
+        val failure = runCatching {
+            SafeModeModDisabler.disableAllMods(gameRoot.absolutePath)
+        }.exceptionOrNull()
 
+        assertTrue(failure is IOException)
         assertTrue(original.isFile)
         assertEquals("original", original.readText())
         assertEquals("existing", disabled.readText())
-        assertTrue(result.disabledMods.isEmpty())
     }
 
     @Test

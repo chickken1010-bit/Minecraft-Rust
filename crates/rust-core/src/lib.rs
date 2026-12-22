@@ -38,8 +38,8 @@ impl SafeLaunchPolicy {
         let Some(failure) = failure else { return Decision::LaunchNormally; };
         match failure {
             FailureKind::SuspectedMod { mod_id, confidence: AttributionConfidence::High } => {
-                if mod_id.trim().is_empty() {
-                    return Decision::OfferSafeMode { reason: "Empty mod identifier from crash classifier".into() };
+                if mod_id.trim().is_empty() || mod_id.trim() != mod_id.as_str() {
+                    return Decision::OfferSafeMode { reason: "Invalid or unnormalized mod identifier from crash classifier".into() };
                 }
                 if state.disabled_mods.contains(mod_id) {
                     return Decision::Stop { reason: format!("Mod {mod_id} is already disabled; refusing a recovery loop") };
@@ -106,6 +106,12 @@ mod tests {
     #[test]
     fn empty_mod_id_is_never_quarantined() {
         let f = FailureKind::SuspectedMod { mod_id: "  ".into(), confidence: AttributionConfidence::High };
+        assert!(matches!(SafeLaunchPolicy::default().decide(&LaunchState::default(), Some(&f)), Decision::OfferSafeMode { .. }));
+    }
+
+    #[test]
+    fn unnormalized_mod_id_is_never_quarantined() {
+        let f = FailureKind::SuspectedMod { mod_id: " bad ".into(), confidence: AttributionConfidence::High };
         assert!(matches!(SafeLaunchPolicy::default().decide(&LaunchState::default(), Some(&f)), Decision::OfferSafeMode { .. }));
     }
 

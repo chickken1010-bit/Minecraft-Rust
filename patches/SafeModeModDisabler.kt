@@ -60,7 +60,7 @@ internal object SafeModeModDisabler {
             for (source in jarFiles) {
                 val disabled = File(modsDirectory, source.name + ".disabled")
                 if (Files.exists(disabled.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-                    continue
+                    throw IOException("A disabled copy already exists for ${source.name}; refusing to overwrite it.")
                 }
                 moveWithoutOverwrite(source, disabled)
                 moved.add(source to disabled)

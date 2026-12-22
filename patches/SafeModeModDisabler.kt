@@ -63,7 +63,7 @@ internal object SafeModeModDisabler {
                     continue
                 }
                 moveWithoutOverwrite(source, disabled)
-                moved += source to disabled
+                moved.add(source to disabled)
             }
 
             if (moved.isEmpty()) {

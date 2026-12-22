@@ -4,7 +4,7 @@
 
 Android launcher project for Minecraft: Java Edition 1.21.1.
 
-> Status: early scaffold only. This repository does not yet contain a runnable Android APK.
+> Status: a first Android debug APK has been built and archived by GitHub Actions. Real-device installation, gameplay and Safe Launch integration are still pending.
 
 ## Goals
 - Standalone Android APK; no separate Pojav/FCL installation.

@@ -102,10 +102,9 @@ replace_once(
     "Skip optional 1.21.1 background music assets",
 )
 
-policy_source = Path(__file__).with_name("..") / "patches" / "MinecraftRustAssetPolicy.java"
-policy_test = Path(__file__).with_name("..") / "patches" / "MinecraftRustAssetPolicyTest.java"
-policy_source = policy_source.resolve()
-policy_test = policy_test.resolve()
+repo_root = Path(__file__).resolve().parent.parent
+policy_source = repo_root / "patches" / "MinecraftRustAssetPolicy.java"
+policy_test = repo_root / "patches" / "MinecraftRustAssetPolicyTest.java"
 if not policy_source.is_file() or not policy_test.is_file():
     raise SystemExit("Minecraft Rust asset policy source or tests are missing")
 policy_target = root / "FCL/src/main/java/com/tungsten/fclcore/download/game/MinecraftRustAssetPolicy.java"

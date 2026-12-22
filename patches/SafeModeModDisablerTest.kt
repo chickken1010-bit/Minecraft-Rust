@@ -74,6 +74,45 @@ class SafeModeModDisablerTest {
     }
 
     @Test
+    fun refusesSymlinkModsDirectory() {
+        val outside = Files.createTempDirectory("minecraft-rust-outside").toFile()
+        val outsideMods = File(outside, "mods").apply { mkdirs() }
+        val externalJar = File(outsideMods, "external.jar").apply { writeText("keep") }
+        val localMods = File(gameRoot, "mods")
+        localMods.delete()
+        Files.createSymbolicLink(localMods.toPath(), outsideMods.toPath())
+
+        val failure = runCatching {
+            SafeModeModDisabler.disableAllMods(gameRoot.absolutePath)
+        }.exceptionOrNull()
+
+        assertTrue(failure is IOException)
+        assertTrue(externalJar.isFile)
+        Files.delete(localMods.toPath())
+        outside.deleteRecursively()
+    }
+
+    @Test
+    fun refusesSymlinkReportAndRollsBack() {
+        val external = Files.createTempFile("minecraft-rust-outside-report", ".txt").toFile()
+            .apply { writeText("keep") }
+        val report = File(gameRoot, "minecraft-rust-safe-launch.txt")
+        Files.createSymbolicLink(report.toPath(), external.toPath())
+        val original = File(mods, "example.jar").apply { writeText("original") }
+
+        val failure = runCatching {
+            SafeModeModDisabler.disableAllMods(gameRoot.absolutePath)
+        }.exceptionOrNull()
+
+        assertTrue(failure is IOException)
+        assertTrue(original.isFile)
+        assertEquals("original", original.readText())
+        assertEquals("keep", external.readText())
+        Files.delete(report.toPath())
+        external.delete()
+    }
+
+    @Test
     fun emptyModsDirectoryIsAValidNoOp() {
         val result = SafeModeModDisabler.disableAllMods(gameRoot.absolutePath)
 

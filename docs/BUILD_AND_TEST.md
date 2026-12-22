@@ -1,15 +1,39 @@
 # Build and test checklist
 
-- [ ] Pin upstream source revision and audit license/submodules.
-- [ ] Install matching JDK, Gradle wrapper, Android SDK and NDK.
-- [ ] Build debug APK in CI.
-- [ ] Install and launch on Android 8+ ARM64.
+## Automated CI
+
+- [x] Pin the FCL compatibility source revision: `8756404718b34241f496241bc701540615974995`.
+- [x] Add a CI preparation script for the Minecraft Rust app ID, localized label, pixel-block icon and safe debug signing.
+- [x] Add a GitHub Actions Android debug APK workflow.
+- [x] Run Rust core tests in GitHub Actions (10 tests passing on commit `5b0ffc6df0135c88f549853acc2ac758b8f4687a`).
+- [ ] Complete the latest Android debug APK build and inspect the artifact.
+
+## Required device verification
+
+- [ ] Install and launch on Android 8+; verify the target phone architecture.
 - [ ] Verify Microsoft login and offline profile.
 - [ ] Install Minecraft 1.21.1 vanilla, then Fabric.
-- [ ] Verify touch-control editing and saved layouts.
+- [ ] Verify touch-control editing, saved layouts, reset and virtual mouse.
 - [ ] Verify mod and resource-pack enable/disable.
-- [ ] Inject a known failing optional mod; verify quarantine, retained file, retry cap and restore.
-- [ ] Simulate JVM/renderer failure; verify no random mod quarantine.
+- [ ] Integrate crash attribution with profile-scoped reversible mod quarantine.
+- [ ] Inject a known failing optional mod; verify quarantine, retained original file, bounded retry and restore.
+- [ ] Simulate JVM/renderer failure; verify no random mod quarantine and Safe Mode is offered.
 - [ ] Test multiplayer on servers permitting the selected account mode.
 
-Current container audit: Java 21 and Git present; Gradle, Rust/Cargo, Android SDK/NDK and ADB absent. GitHub clone failed because DNS/network is unavailable. No APK/device test can be claimed yet.
+## Build commands
+
+The Android CI pipeline uses the pinned upstream checkout and runs:
+
+```bash
+./gradlew --no-daemon --stacktrace :FCL:assembleDebug
+```
+
+The Rust workspace test command is:
+
+```bash
+cargo test --workspace
+```
+
+The local assistant build container lacks Gradle, Rust/Cargo, Android SDK/NDK and ADB.
+GitHub Actions is the available remote build environment. A successful APK CI build
+still does not replace real-device installation, login, gameplay or recovery tests.

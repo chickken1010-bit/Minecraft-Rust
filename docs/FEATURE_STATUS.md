@@ -15,7 +15,7 @@ base contains the feature, not that Minecraft Rust has completed device verifica
 | Touch controls | Upstream customizable controls and virtual mouse exist | Test editor interactions, saved layouts and reset behavior |
 | Keyboard / mouse / gamepad | Upstream input support exists | Verify with physical peripherals on device |
 | Rust Safe Launch policy | Rust decision core implemented; 9 unit tests pass in GitHub Actions | Integrate into Android launch lifecycle and persist recovery state |
-| User-confirmed Safe Mode fallback | Integrated in crash-page patch; 4 JVM filesystem tests pass | Finish APK build and emulator/device smoke test; automatic retry remains manual via Play button |\n| Automatic per-mod crash recovery | Not integrated yet | High-confidence crash attribution, Rust policy integration, single-mod quarantine and bounded relaunch |
+| User-confirmed Safe Mode fallback | Integrated in crash-page patch; 4 JVM filesystem tests pass; 0.1.0 APK verified | Emulator/device smoke test pending; retry is manual via Play button |\n| Automatic per-mod crash recovery | Not integrated yet | High-confidence crash attribution, Rust policy integration, single-mod quarantine and bounded relaunch |
 | PvP HUD utilities | Not implemented in Minecraft Rust | Implement CPS/FPS/Armor HUD/Keystrokes/Crosshair/Sprint/Zoom where compatible |
 | Performance | No Minecraft Rust device profile yet | Benchmark RAM, FPS, thermals and renderer compatibility on target phones |
 | Device verification | Not completed | Install APK and run end-to-end tests on real Android hardware |

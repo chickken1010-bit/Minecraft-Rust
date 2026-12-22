@@ -5,10 +5,10 @@ base contains the feature, not that Minecraft Rust has completed device verifica
 
 | Area | Current state | Remaining work |
 |---|---|---|
-| Android launcher | 0.1.0 debug APK built and verified with custom application ID, localized app label, About/first-run branding and pixel-block icon; forest-green theme rebuild in CI | Finish Android CI build and test install/launch |
+| Android launcher | 0.1.0 debug APK built and verified; ARM64-only package build now enabled for Vivo 1906 | Verify compact APK install/launch on device |
 | Microsoft account | Available in upstream FCL | Test real Microsoft/Xbox/Minecraft Java entitlement flow on device |
 | Offline account | Available in upstream FCL | Test local launch; offline accounts only join servers configured for offline-mode |
-| Minecraft Java 1.21.1 | Upstream version manager supports Minecraft versions | Install 1.21.1 and verify first launch and gameplay |
+| Minecraft Java 1.21.1 | Profile uses Java 21 and Fabric; startup failure traced to optional MioLibPatcher Java Agent missing its premain class | Guard invalid agent and verify first launch/gameplay; measure 1.21.1 dependency download separately |
 | Mod loaders | Upstream supports common loaders including Fabric, Forge and NeoForge | Test compatibility on Android with representative mod sets |
 | Mod manager | Upstream ModManager exposes disableMod/enableMod using a reversible `.disabled` suffix | Connect crash attribution to profile-specific quarantine and restore UI |
 | Resource packs | Upstream resource management exists | Verify install, enable/disable and in-game application |

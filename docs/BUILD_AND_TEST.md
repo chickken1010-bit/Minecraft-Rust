@@ -6,7 +6,7 @@
 - [x] Add a CI preparation script for the Minecraft Rust app ID, localized label, pixel-block icon and safe debug signing.
 - [x] Add a GitHub Actions Android debug APK workflow.
 - [x] Run Rust core tests in GitHub Actions (10 tests passing on commit `5b0ffc6df0135c88f549853acc2ac758b8f4687a`).
-- [ ] Complete the latest Android debug APK build and inspect the artifact.
+- [x] Build and archive a first Android debug APK (all four ABIs; artifact ZIP integrity checked locally).\n- [x] Verify the APK package ID, launcher label, icon and v2/v3 signature on the first build.\n- [ ] Complete the rebuild with Minecraft Rust version 0.1.0 and expanded About/first-run branding checks.\n- [x] Add `cargo fmt --all -- --check` to Rust CI; formatting and 10 unit tests pass.
 
 ## Required device verification
 

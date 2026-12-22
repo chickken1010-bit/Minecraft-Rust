@@ -225,4 +225,39 @@ test_target.parent.mkdir(parents=True, exist_ok=True)
 helper_target.write_text(helper_source.read_text(encoding="utf-8"), encoding="utf-8")
 test_target.write_text(test_source.read_text(encoding="utf-8"), encoding="utf-8")
 
-print("Applied reversible Safe Mode fallback: explicit confirmation, profile-only .jar quarantine, restore report and unit tests.")
+# Validate the optional MioLibPatcher premain class before injecting -javaagent.
+# A missing/corrupt optional patcher must never prevent vanilla/Fabric from starting.
+default_launcher = upstream / "FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java"
+default_text = default_launcher.read_text(encoding="utf-8")
+old_agent_block = """        if (MioLibPatcherManager.isEnabled()) {
+            res.add("-javaagent:" + FCLPath.LIB_PATCHER_PATH);
+            MioLibPatcherManager.getJvmOptions().forEach(res::add);
+        }
+"""
+new_agent_block = """        if (MioLibPatcherManager.isEnabled()) {
+            if (MioLibPatcherGuard.hasEntrypoint(FCLPath.LIB_PATCHER_PATH)) {
+                res.add("-javaagent:" + FCLPath.LIB_PATCHER_PATH);
+                MioLibPatcherManager.getJvmOptions().forEach(res::add);
+            } else {
+                LOG.warning("Skipping optional MioLibPatcher: missing, corrupt, or missing "
+                        + "com/mio/libpatcher/MainAgent.class. Minecraft will launch without this patcher.");
+            }
+        }
+"""
+if default_text.count(old_agent_block) != 1:
+    raise SystemExit("Expected exactly one MioLibPatcher injection block; refusing unsafe patch")
+default_text = default_text.replace(old_agent_block, new_agent_block, 1)
+default_launcher.write_text(default_text, encoding="utf-8")
+
+guard_source = repo_root / "patches" / "MioLibPatcherGuard.kt"
+guard_test_source = repo_root / "patches" / "MioLibPatcherGuardTest.kt"
+if not guard_source.is_file() or not guard_test_source.is_file():
+    raise SystemExit("MioLibPatcher guard or tests are missing")
+guard_target = upstream / "FCL/src/main/java/com/tungsten/fclcore/launch/MioLibPatcherGuard.kt"
+guard_test_target = upstream / "FCL/src/test/java/com/tungsten/fclcore/launch/MioLibPatcherGuardTest.kt"
+guard_target.parent.mkdir(parents=True, exist_ok=True)
+guard_test_target.parent.mkdir(parents=True, exist_ok=True)
+guard_target.write_text(guard_source.read_text(encoding="utf-8"), encoding="utf-8")
+guard_test_target.write_text(guard_test_source.read_text(encoding="utf-8"), encoding="utf-8")
+
+print("Applied reversible Safe Mode fallback and guarded optional MioLibPatcher injection.")

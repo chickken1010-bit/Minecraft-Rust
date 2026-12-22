@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'scripts/**'
+      - 'patches/**'
       - '.github/workflows/android.yml'
   pull_request:
     paths:

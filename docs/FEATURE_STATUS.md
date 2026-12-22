@@ -5,7 +5,7 @@ base contains the feature, not that Minecraft Rust has completed device verifica
 
 | Area | Current state | Remaining work |
 |---|---|---|
-| Android launcher | First debug APK built with custom application ID, localized app label and pixel-block icon; 0.1.0/About branding rebuild in CI | Finish Android CI build and test install/launch |
+| Android launcher | 0.1.0 debug APK built and verified with custom application ID, localized app label, About/first-run branding and pixel-block icon; forest-green theme rebuild in CI | Finish Android CI build and test install/launch |
 | Microsoft account | Available in upstream FCL | Test real Microsoft/Xbox/Minecraft Java entitlement flow on device |
 | Offline account | Available in upstream FCL | Test local launch; offline accounts only join servers configured for offline-mode |
 | Minecraft Java 1.21.1 | Upstream version manager supports Minecraft versions | Install 1.21.1 and verify first launch and gameplay |

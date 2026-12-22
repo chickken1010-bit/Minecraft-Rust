@@ -25,7 +25,7 @@
 The Android CI pipeline uses the pinned upstream checkout and runs:
 
 ```bash
-./gradlew --no-daemon --stacktrace :FCL:assembleDebug
+./gradlew --no-daemon -Darch=arm64 --stacktrace :FCL:assembleDebug
 ```
 
 The Rust workspace test command is:

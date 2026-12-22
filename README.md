@@ -66,3 +66,5 @@ the GPL-3.0 compliance checklist.
 
 
 Feature-by-feature implementation and verification status: [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).
+
+Safe Mode behavior and remaining automatic recovery work: [docs/SAFE_LAUNCH.md](docs/SAFE_LAUNCH.md).

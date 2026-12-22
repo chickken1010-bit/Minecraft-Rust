@@ -35,11 +35,17 @@ debug_body = debug_body.replace(line, "", 1)
 g = g[:m.start(2)] + debug_body + g[m.end(2):]
 gradle.write_text(g, encoding="utf-8")
 
-s = strings.read_text(encoding="utf-8")
 old_label = '<string name="app_name" translatable="false">Fold Craft Launcher</string>'
-if s.count(old_label) != 1:
-    raise SystemExit("Expected exactly one launcher label; refusing unsafe patch")
-strings.write_text(s.replace(old_label, '<string name="app_name" translatable="false">Minecraft Rust</string>', 1), encoding="utf-8")
+new_label = '<string name="app_name" translatable="false">Minecraft Rust</string>'
+changed_labels = 0
+for strings_file in root.glob("FCL/src/main/res/values*/strings.xml"):
+    localized = strings_file.read_text(encoding="utf-8")
+    count = localized.count(old_label)
+    if count:
+        strings_file.write_text(localized.replace(old_label, new_label), encoding="utf-8")
+        changed_labels += count
+if changed_labels < 1:
+    raise SystemExit("No upstream launcher labels found; refusing unsafe patch")
 
 # Give the standalone package its own simple pixel-block launcher icon.
 if not manifest.is_file():

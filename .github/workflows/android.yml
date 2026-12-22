@@ -56,15 +56,15 @@ jobs:
 
       - name: Run Safe Mode filesystem unit tests
         working-directory: upstream
-        run: ./gradlew --no-daemon :FCL:testDebugUnitTest --tests com.tungsten.fcl.activity.SafeModeModDisablerTest
+        run: ./gradlew --no-daemon :FCL:testDebugUnitTest --tests com.tungsten.fcl.activity.SafeModeModDisablerTest --tests com.tungsten.fclcore.launch.MioLibPatcherGuardTest
 
       - name: Build Minecraft Rust debug APK
         working-directory: upstream
-        run: ./gradlew --no-daemon --stacktrace :FCL:assembleDebug
+        run: ./gradlew --no-daemon -Darch=arm64 --stacktrace :FCL:assembleDebug
 
       - name: Verify APK package, branding, icon and signature
         run: |
-          APK="$(find upstream/FCL/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          APK="$(find upstream/FCL/build/outputs/apk/debug -maxdepth 1 -name '*arm64-v8a.apk' -print -quit)"
           test -n "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.minecraftrust.launcher'"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "application-label:'Minecraft Rust'"
@@ -75,6 +75,6 @@ jobs:
         with:
           name: minecraft-rust-debug-${{ github.sha }}
           path: |
-            upstream/FCL/build/outputs/apk/debug/*.apk
+            upstream/FCL/build/outputs/apk/debug/*arm64-v8a.apk
           if-no-files-found: error
           retention-days: 14

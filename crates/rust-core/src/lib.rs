@@ -2,6 +2,8 @@
 //! attribution and perform filesystem operations.
 #![forbid(unsafe_code)]
 
+pub mod performance;
+
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

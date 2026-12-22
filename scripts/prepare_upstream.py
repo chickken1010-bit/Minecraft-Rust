@@ -23,6 +23,14 @@ if g.count(old_id) != 1:
     raise SystemExit("Expected exactly one upstream applicationId declaration; refusing unsafe patch")
 g = g.replace(old_id, 'applicationId = "com.minecraftrust.launcher"', 1)
 
+for old, new in (
+    ('versionCode = 1354', 'versionCode = 1'),
+    ('versionName = "1.3.5.4"', 'versionName = "0.1.0"'),
+):
+    if g.count(old) != 1:
+        raise SystemExit(f"Expected exactly one upstream version declaration: {old}")
+    g = g.replace(old, new, 1)
+
 # Remove only the upstream private-key signing override from the debug build type.
 m = re.search(r'(?ms)(^    buildTypes \{.*?^        getByName\("debug"\) \{)(.*?)(^        \})', g)
 if not m:
@@ -68,6 +76,40 @@ icon.write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/and
     <path android:fillColor="#FDBA74" android:pathData="M30,31 L44,23 L53,32 L40,42 Z"/>
 </vector>
 """, encoding="utf-8")
+
+
+# Replace the remaining first-run/About identity strings in English and Vietnamese.
+localized_branding = {
+    "values": {
+        "splash_agreement": "Minecraft Rust needs storage access to manage game files. This permission is used for game data only.",
+        "splash_permission_msg": "No storage permission, please grant Minecraft Rust the permission.",
+        "notification_permission": "Minecraft Rust needs notification permission to help prevent issues during game installation or startup.",
+        "splash_title": "Welcome to Minecraft Rust",
+        "about_launcher": "Minecraft Rust",
+        "about_developer": "Minecraft Rust Project",
+        "about_desc": "Minecraft Rust is an Android launcher for Minecraft: Java Edition. It is based on Fold Craft Launcher (FCL), HMCL core functionality and the Amethyst-Android runtime backend. FCL is developed by FCL-Team; Minecraft Rust is independently maintained and is not endorsed by FCL-Team. This modified launcher is licensed under GPL-3.0. Third-party components retain their respective licenses.",
+    },
+    "values-vi": {
+        "splash_agreement": "Minecraft Rust cần quyền truy cập bộ nhớ để quản lý tệp trò chơi. Quyền này chỉ được dùng cho dữ liệu trò chơi.",
+        "splash_permission_msg": "Chưa có quyền lưu trữ, vui lòng cấp quyền cho Minecraft Rust.",
+        "notification_permission": "Minecraft Rust cần quyền gửi thông báo để hạn chế sự cố khi cài đặt hoặc khởi động trò chơi.",
+        "splash_title": "Chào mừng đến với Minecraft Rust",
+        "about_launcher": "Minecraft Rust",
+        "about_developer": "Dự án Minecraft Rust",
+        "about_desc": "Minecraft Rust là trình khởi chạy Minecraft: Java Edition trên Android. Ứng dụng dựa trên Fold Craft Launcher (FCL), chức năng lõi HMCL và backend Amethyst-Android. FCL do FCL-Team phát triển; Minecraft Rust được duy trì độc lập và không được FCL-Team bảo trợ. Trình khởi chạy sửa đổi này được cấp phép GPL-3.0. Các thành phần bên thứ ba giữ nguyên giấy phép tương ứng.",
+    },
+}
+for folder, replacements in localized_branding.items():
+    strings_file = root / "FCL" / "src" / "main" / "res" / folder / "strings.xml"
+    if not strings_file.is_file():
+        raise SystemExit(f"Missing localization resource file: {strings_file}")
+    localized = strings_file.read_text(encoding="utf-8")
+    for key, value in replacements.items():
+        pattern = re.compile(r'(<string name="' + re.escape(key) + r'"[^>]*>).*?(</string>)', re.S)
+        localized, count = pattern.subn(lambda match: match.group(1) + value + match.group(2), localized, count=1)
+        if count != 1:
+            raise SystemExit(f"Could not patch exactly one localized string: {folder}/{key}")
+    strings_file.write_text(localized, encoding="utf-8")
 
 # Never use or ship upstream signing material. Debug builds are signed by the CI runner.
 for name in ("key-store.jks", "debug-key.jks", "private_key.pepk"):

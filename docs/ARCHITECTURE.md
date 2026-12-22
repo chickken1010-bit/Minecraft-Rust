@@ -1,7 +1,7 @@
 # Architecture
 
-1. Pin a maintained Android launcher source revision and audit submodules/licenses.
-2. Produce a reproducible debug APK before extensive customization.
+1. Pin a maintained Android launcher source revision and audit submodules/licenses. (Done: FCL revision `8756404718b34241f496241bc701540615974995`.)
+2. Produce a reproducible debug APK with a project-owned app ID, label, icon and debug signing. (Android CI is currently validating this step.)
 3. Integrate Rust policy logic through JNI or a narrow C ABI; keep it independently testable.
 4. Add profile-scoped mod quarantine with atomic reversible file moves, crash evidence and retry budget.
 5. Verify accounts, Minecraft 1.21.1, controls and resource packs on real ARM64 Android hardware.

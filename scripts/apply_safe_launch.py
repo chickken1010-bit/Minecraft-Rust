@@ -234,14 +234,13 @@ old_agent_block = """        if (MioLibPatcherManager.isEnabled()) {
             MioLibPatcherManager.getJvmOptions().forEach(res::add);
         }
 """
-new_agent_block = """        if (MioLibPatcherManager.isEnabled()) {
-            if (MioLibPatcherGuard.hasEntrypoint(FCLPath.LIB_PATCHER_PATH)) {
-                res.add("-javaagent:" + FCLPath.LIB_PATCHER_PATH);
-                MioLibPatcherManager.getJvmOptions().forEach(res::add);
-            } else {
-                LOG.warning("Skipping optional MioLibPatcher: missing, corrupt, or missing "
-                        + "com/mio/libpatcher/MainAgent.class. Minecraft will launch without this patcher.");
-            }
+new_agent_block = """        // Minecraft Rust 1.21.1 compatibility build: do not inject the optional
+        // MioLibPatcher javaagent. The installed plugin may be stale or incomplete,
+        // and a failing premain aborts the JVM before Minecraft can start.
+        // Keep the plugin files/settings intact; only skip its JVM injection.
+        if (MioLibPatcherManager.isEnabled()) {
+            LOG.warning("Minecraft Rust: optional MioLibPatcher javaagent is disabled "
+                    + "for launch stability; continuing without it.");
         }
 """
 if default_text.count(old_agent_block) != 1:

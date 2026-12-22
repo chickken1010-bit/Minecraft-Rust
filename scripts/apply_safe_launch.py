@@ -248,6 +248,36 @@ if default_text.count(old_agent_block) != 1:
 default_text = default_text.replace(old_agent_block, new_agent_block, 1)
 default_launcher.write_text(default_text, encoding="utf-8")
 
+# Do not launch through MioLaunchWrapper unless the extracted JAR really contains
+# its entrypoint. A stale/corrupt optional wrapper otherwise aborts Java before MC.
+replace_once(
+    "FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java",
+    "        classpath.add(FCLPath.MIO_LAUNCH_WRAPPER);\\n        File jar = repository.getVersionJar(version);",
+    """        // Validate the optional wrapper's actual entrypoint before using it.
+        File mioWrapperJar = new File(FCLPath.MIO_LAUNCH_WRAPPER);
+        boolean useMioWrapper = false;
+        if (mioWrapperJar.isFile()) {
+            try (java.util.jar.JarFile wrapper = new java.util.jar.JarFile(mioWrapperJar)) {
+                useMioWrapper = wrapper.getEntry("mio/Wrapper.class") != null;
+            } catch (Exception e) {
+                LOG.log(Level.WARNING, "Minecraft Rust: invalid MioLaunchWrapper.jar; launching without optional wrapper", e);
+            }
+        }
+        if (useMioWrapper) {
+            classpath.add(mioWrapperJar.getAbsolutePath());
+        } else {
+            LOG.warning("Minecraft Rust: mio.Wrapper is unavailable; skipping optional launch wrapper.");
+        }
+        File jar = repository.getVersionJar(version);""",
+    "MioLaunchWrapper classpath validation",
+)
+replace_once(
+    "FCL/src/main/java/com/tungsten/fclcore/launch/DefaultLauncher.java",
+    '        res.add("mio.Wrapper");\\n        res.add(version.getMainClass());',
+    '        if (useMioWrapper) {\\n            res.add("mio.Wrapper");\\n        }\\n        res.add(version.getMainClass());',
+    "conditional MioLaunchWrapper main class",
+)
+
 guard_source = repo_root / "patches" / "MioLibPatcherGuard.kt"
 guard_test_source = repo_root / "patches" / "MioLibPatcherGuardTest.kt"
 if not guard_source.is_file() or not guard_test_source.is_file():

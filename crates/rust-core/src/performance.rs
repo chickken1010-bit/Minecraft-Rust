@@ -1,6 +1,6 @@
 //! Conservative low-end Android graphics and memory recommendations.
- //! These are policy values; the Android launcher must apply them to the active
- //! FCL profile before they affect gameplay.
+//! These are policy values; the Android launcher must apply them to the active
+//! FCL profile before they affect gameplay.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PerformanceProfile {

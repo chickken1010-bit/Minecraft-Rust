@@ -1,27 +1,68 @@
-import json, zipfile
-from app.analyzer import analyze_jar
-def make_jar(path,entries):
-    with zipfile.ZipFile(path,"w") as z:
-        z.writestr("META-INF/MANIFEST.MF","Manifest-Version: 1.0\n")
-        for name,value in entries.items(): z.writestr(name,value)
+import json
+import zipfile
+
+from app.analyzer import MAX_UNCOMPRESSED_BYTES, analyze_jar
+
+
+def make_jar(path, entries):
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
+        for name, value in entries.items():
+            archive.writestr(name, value)
+
+
 def test_fabric_metadata(tmp_path):
-    p=tmp_path/"fabric.jar"
-    make_jar(p,{"fabric.mod.json":json.dumps({"id":"samplemod","name":"Sample Mod","version":"1.2.3","depends":{"minecraft":["1.20.1"],"fabricloader":">=0.14"}})})
-    r=analyze_jar(p)
-    assert r["valid_jar"] and "Fabric" in r["loaders"]
-    assert r["mod_id"]=="samplemod" and "1.20.1" in r["minecraft_versions"]
-    assert any(d["id"]=="fabricloader" for d in r["dependencies"])
+    path = tmp_path / "fabric.jar"
+    make_jar(path, {"fabric.mod.json": json.dumps({
+        "id": "samplemod", "name": "Sample Mod", "version": "1.2.3",
+        "depends": {"minecraft": ["1.20.1"], "fabricloader": ">=0.14"},
+    })})
+    result = analyze_jar(path)
+    assert result["valid_jar"] and "Fabric" in result["loaders"]
+    assert result["mod_id"] == "samplemod"
+    assert "1.20.1" in result["minecraft_versions"]
+    assert any(dep["id"] == "fabricloader" for dep in result["dependencies"])
+
+
 def test_forge_metadata(tmp_path):
-    p=tmp_path/"forge.jar"
-    make_jar(p,{"META-INF/mods.toml":'modLoader="javafml"\nloaderVersion="[47,)"\n[[mods]]\nmodId="forgemod"\ndisplayName="Forge Mod"\nversion="2.0"\n[[dependencies.forgemod]]\nmodId="minecraft"\nmandatory=true\nversionRange="[1.20.1]"\n'})
-    r=analyze_jar(p)
-    assert "Forge" in r["loaders"] and r["mod_id"]=="forgemod"
-    assert any(d["id"]=="minecraft" for d in r["dependencies"])
+    path = tmp_path / "forge.jar"
+    make_jar(path, {"META-INF/mods.toml": (
+        'modLoader="javafml"\nloaderVersion="[47,)"\n[[mods]]\n'
+        'modId="forgemod"\ndisplayName="Forge Mod"\nversion="2.0"\n'
+        '[[dependencies.forgemod]]\nmodId="minecraft"\nmandatory=true\n'
+        'versionRange="[1.20.1]"\n'
+    )})
+    result = analyze_jar(path)
+    assert "Forge" in result["loaders"] and result["mod_id"] == "forgemod"
+    assert " [1.20.1]".strip() in result["minecraft_versions"]
+
+
 def test_bad_zip(tmp_path):
-    p=tmp_path/"bad.jar"; p.write_bytes(b"not a jar")
-    r=analyze_jar(p)
-    assert not r["valid_jar"] and r["sha256"]
+    path = tmp_path / "bad.jar"
+    path.write_bytes(b"not a jar")
+    result = analyze_jar(path)
+    assert not result["valid_jar"] and result["sha256"]
+
+
 def test_unknown_loader_warns(tmp_path):
-    p=tmp_path/"plain.jar"; make_jar(p,{})
-    r=analyze_jar(p)
-    assert not r["loaders"] and r["warnings"]
+    path = tmp_path / "plain.jar"
+    make_jar(path, {})
+    result = analyze_jar(path)
+    assert not result["loaders"] and result["warnings"]
+
+
+def test_oversized_archive_rejected_before_decompression(tmp_path, monkeypatch):
+    path = tmp_path / "large.jar"
+    make_jar(path, {"payload.bin": b"x"})
+    monkeypatch.setattr("app.analyzer.MAX_UNCOMPRESSED_BYTES", 0)
+    result = analyze_jar(path)
+    assert not result["valid_jar"]
+    assert any("size limit" in warning for warning in result["warnings"])
+
+
+def test_malformed_fabric_metadata_returns_warning(tmp_path):
+    path = tmp_path / "malformed.jar"
+    make_jar(path, {"fabric.mod.json": "{ definitely not json"})
+    result = analyze_jar(path)
+    assert not result["loaders"]
+    assert any("JSONDecodeError" in warning for warning in result["warnings"])

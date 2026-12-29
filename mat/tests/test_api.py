@@ -58,3 +58,38 @@ def test_upload_rejects_non_jar_file():
             files={"file": ("not-a-mod.txt", b"hello", "text/plain")},
         )
     assert response.status_code == 400
+
+
+
+def test_upload_enforces_streamed_size_limit(monkeypatch):
+    monkeypatch.setattr(main, "MAX_UPLOAD", 5)
+    with TestClient(main.app) as client:
+        response = client.post(
+            "/api/upload",
+            files={"file": ("large.jar", make_jar_bytes(), "application/java-archive")},
+        )
+    assert response.status_code == 413
+
+
+def test_worker_heartbeat_rejects_missing_or_wrong_token(monkeypatch):
+    monkeypatch.setenv("WORKER_TOKEN", "expected-secret")
+    with TestClient(main.app) as client:
+        response = client.post(
+            "/api/worker/heartbeat",
+            headers={"X-Worker-Token": "wrong-secret"},
+        )
+    assert response.status_code == 401
+
+
+def test_html_report_escapes_uploaded_filename():
+    with TestClient(main.app) as client:
+        response = client.post(
+            "/api/upload",
+            files={"file": ("<script>alert(1)</script>.jar", make_jar_bytes(), "application/java-archive")},
+        )
+        assert response.status_code == 200
+        job_id = response.json()["job_id"]
+        report = client.get(f"/api/jobs/{job_id}/report.html")
+    assert report.status_code == 200
+    assert "<script>alert(1)</script>" not in report.text
+    assert "&lt;script&gt;" in report.text

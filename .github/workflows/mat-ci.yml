@@ -1,7 +1,7 @@
 name: MAT CI
 on:
   push:
-    paths: ["mat/**"]
+    paths: ["mat/**", ".github/workflows/mat-ci.yml"]
   pull_request:
     paths: ["mat/**"]
   workflow_dispatch:

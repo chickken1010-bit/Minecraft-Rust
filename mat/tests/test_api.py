@@ -85,11 +85,11 @@ def test_html_report_escapes_uploaded_filename():
     with TestClient(main.app) as client:
         response = client.post(
             "/api/upload",
-            files={"file": ("<script>alert(1)</script>.jar", make_jar_bytes(), "application/java-archive")},
+            files={"file": ("<img src=x onerror=alert(1)>.jar", make_jar_bytes(), "application/java-archive")},
         )
         assert response.status_code == 200
         job_id = response.json()["job_id"]
         report = client.get(f"/api/jobs/{job_id}/report.html")
     assert report.status_code == 200
-    assert "<script>alert(1)</script>" not in report.text
-    assert "&lt;script&gt;" in report.text
+    assert "<img src=x onerror=alert(1)>" not in report.text
+    assert "&lt;img" in report.text

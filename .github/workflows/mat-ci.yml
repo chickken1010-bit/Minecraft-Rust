@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      DATA_DIR: ${{ runner.temp }}/mat-data
+      DATA_DIR: /tmp/mat-data
     defaults:
       run:
         working-directory: mat

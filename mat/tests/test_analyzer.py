@@ -66,3 +66,31 @@ def test_malformed_fabric_metadata_returns_warning(tmp_path):
     result = analyze_jar(path)
     assert not result["loaders"]
     assert any("JSONDecodeError" in warning for warning in result["warnings"])
+
+
+
+def test_archive_entry_count_limit(tmp_path, monkeypatch):
+    path = tmp_path / "many.jar"
+    make_jar(path, {"payload.bin": b"x"})
+    monkeypatch.setattr("app.analyzer.MAX_ARCHIVE_ENTRIES", 1)
+    result = analyze_jar(path)
+    assert not result["valid_jar"]
+    assert any("too many ZIP entries" in warning for warning in result["warnings"])
+
+
+def test_suspicious_compression_ratio_rejected(tmp_path, monkeypatch):
+    path = tmp_path / "compressed.jar"
+    make_jar(path, {"payload.bin": b"A" * 4096})
+    monkeypatch.setattr("app.analyzer.MAX_COMPRESSION_RATIO", 1)
+    result = analyze_jar(path)
+    assert not result["valid_jar"]
+    assert any("compression ratio" in warning for warning in result["warnings"])
+
+
+def test_oversized_metadata_rejected(tmp_path, monkeypatch):
+    path = tmp_path / "metadata-too-large.jar"
+    make_jar(path, {"fabric.mod.json": json.dumps({"id": "x"})})
+    monkeypatch.setattr("app.analyzer.MAX_METADATA_BYTES", 1)
+    result = analyze_jar(path)
+    assert not result["valid_jar"]
+    assert any("metadata file too large" in warning for warning in result["warnings"])

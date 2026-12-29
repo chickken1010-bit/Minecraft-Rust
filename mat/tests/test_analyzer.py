@@ -81,7 +81,6 @@ def test_archive_entry_count_limit(tmp_path, monkeypatch):
 def test_suspicious_compression_ratio_rejected(tmp_path, monkeypatch):
     path = tmp_path / "compressed.jar"
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\\n")
         archive.writestr("payload.bin", b"A" * 4096)
     monkeypatch.setattr("app.analyzer.MAX_COMPRESSION_RATIO", 1)
     result = analyze_jar(path)

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: minecraft-autonomous-tester
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: mat
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /data
